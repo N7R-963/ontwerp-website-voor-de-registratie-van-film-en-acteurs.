@@ -1,0 +1,58 @@
+-- Database aanmaken
+CREATE DATABASE IF NOT EXISTS film_acteur_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE film_acteur_db;
+
+-- Tabel: films
+CREATE TABLE films (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    naam VARCHAR(255) NOT NULL,
+    genre VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_naam (naam),
+    INDEX idx_genre (genre)
+) ENGINE=InnoDB;
+
+-- Tabel: acteurs
+CREATE TABLE acteurs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    naam VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_naam (naam)
+) ENGINE=InnoDB;
+
+-- Koppeltabel: film_acteur (many-to-many)
+CREATE TABLE film_acteur (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    film_id INT NOT NULL,
+    acteur_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (film_id) REFERENCES films(id) ON DELETE CASCADE,
+    FOREIGN KEY (acteur_id) REFERENCES acteurs(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_film_acteur (film_id, acteur_id)
+) ENGINE=InnoDB;
+
+-- Test data invoegen
+INSERT INTO films (naam, genre) VALUES
+('INCEPTION', 'Sci-Fi'),
+('THE WOLF OF WALL STREET', 'Drama'),
+('ONCE UPON A TIME IN HOLLYWOOD', 'Drama'),
+('FORREST GUMP', 'Drama');
+
+INSERT INTO acteurs (naam) VALUES
+('Leonardo DiCaprio'),
+('Tom Hanks'),
+('Brad Pitt'),
+('Margot Robbie'),
+('Ellen Page'),
+('Scarlett Johansson');
+
+INSERT INTO film_acteur (film_id, acteur_id) VALUES
+(1, 1), -- Inception - Leonardo DiCaprio
+(1, 2), -- Inception - Tom Hanks
+(1, 5), -- Inception - Ellen Page
+(2, 1), -- Wolf of Wall Street - Leonardo DiCaprio
+(2, 4), -- Wolf of Wall Street - Margot Robbie
+(3, 1), -- Once Upon a Time - Leonardo DiCaprio
+(3, 3), -- Once Upon a Time - Brad Pitt
+(3, 4), -- Once Upon a Time - Margot Robbie
+(4, 2); -- Forrest Gump - Tom Hanks
